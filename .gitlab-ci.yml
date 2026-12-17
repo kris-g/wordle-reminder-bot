@@ -17,7 +17,9 @@ publish:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - docker run --privileged --rm tonistiigi/binfmt --install arm64
-    - docker buildx create --use
+    # docker:dind exposes TLS via DOCKER_* env vars, which buildx can only use through a context.
+    - docker context create ci
+    - docker buildx create --use ci
     - docker buildx build
       --platform linux/amd64,linux/arm64
       -t "${CI_REGISTRY_IMAGE}:latest"
